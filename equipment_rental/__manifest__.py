@@ -12,6 +12,7 @@
         "data/ir_sequence_data.xml",
         "views/equipment_item_view.xml",
         "views/equipment_rental_view.xml",
+        "views/equipment_item_inherit_view.xml",
     ],
     "installable": True,
     "application": True,

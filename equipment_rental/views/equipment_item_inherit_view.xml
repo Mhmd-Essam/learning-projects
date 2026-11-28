@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--this file to handel or use the inherited view -->
+<odoo>
+    <record id="equipment_item_form_inherit" model="ir.ui.view">
+        <field name="name">equipment.item.form.inherit.maintenance</field>
+        <field name="model">equipment.item</field>
+        <field name="inherit_id" ref="equipment_item_form_view" />
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Maintenance">
+                        <group>
+                            <field name="maintenance_notes"
+                                placeholder="Enter maintenance notes here..." />
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+
+        </field>
+
+    </record>
+</odoo>
