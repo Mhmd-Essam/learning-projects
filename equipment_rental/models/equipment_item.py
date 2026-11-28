@@ -32,13 +32,32 @@ class EquipmentItem(models.Model):
         default=lambda self: "New",
         
     )
+    maintenance_notes=fields.Text(string="Maintenance Notes")
+    
+    def _get_item_sequence(self, company):
+        sequence=self.env["ir.sequence"].sudo().search([
+            ("code","=","equipment.item"),
+            ("company_id","=",company.id)
+        ])
+        if not sequence:
+            sequence = self.env["ir.sequence"].sudo().create({
+                "name":f"Equipment Item Sequence for - {company.name}",
+                "code":"equipment.item",
+                "prefix":"EQP-",
+                "padding":4,
+                "number_increment":1,
+                "company_id":company.id
+            })
+        return sequence.next_by_id()
+    
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
             name = vals.get("name")
             company_id = vals.get("company_id")
             if vals.get("equipment_parcode", "New") == "New":
-                vals["equipment_parcode"] = self.env["ir.sequence"].next_by_code("equipment.item") or "New"
+                company = self.env["res.company"].browse(company_id) or self.env.company
+                vals["equipment_parcode"] = self._get_item_sequence(company)
             existing_equipment = self.env["equipment.item"].search(
                 [("name", "=", name), ("company_id", "=", company_id)]
             )
