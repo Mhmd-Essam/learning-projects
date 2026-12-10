@@ -5,7 +5,7 @@
     "description": "Manage equipment inventory and rental operations",
     "author": "Mohamed",
     "category": "Inventory",
-    "depends": ["base"],
+    "depends": ["base","mail"],
     "data": [
         "security/ir.model.access.csv",
         "security/equipment_rental_security_ir_rule.xml",

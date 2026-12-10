@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 class EquipmentRental(models.Model):
     _name = "equipment.rental"
     _description = "Equipment Rental"
+    _inherut = ['mail.thread']
 
     author = fields.Many2one(
         "res.users", string="Author", default=lambda self: self.env.user, readonly=True
