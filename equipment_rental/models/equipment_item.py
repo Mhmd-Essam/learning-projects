@@ -5,12 +5,14 @@ from odoo.exceptions import UserError
 class EquipmentItem(models.Model):
     _name = "equipment.item"
     _description = "Equipment Item"
+    _inherit = ['mail.thread', 'mail.activity.mixin']
 
     name = fields.Char(string="Equipment Name", required=True)
     status = fields.Selection(
         [("available", "Available"), ("rented", "Rented")],
         string="Status",
         default="available",
+        tracking=True
     )
     type = fields.Selection(
         [("electrical", "Electrical"), ("mechanical", "Mechanical")],
@@ -30,26 +32,32 @@ class EquipmentItem(models.Model):
         copy=False,
         readonly=True,
         default=lambda self: "New",
-        
     )
-    maintenance_notes=fields.Text(string="Maintenance Notes")
-    
+    maintenance_notes = fields.Text(string="Maintenance Notes")
+
     def _get_item_sequence(self, company):
-        sequence=self.env["ir.sequence"].sudo().search([
-            ("code","=","equipment.item"),
-            ("company_id","=",company.id)
-        ])
+        sequence = (
+            self.env["ir.sequence"]
+            .sudo()
+            .search([("code", "=", "equipment.item"), ("company_id", "=", company.id)])
+        )
         if not sequence:
-            sequence = self.env["ir.sequence"].sudo().create({
-                "name":f"Equipment Item Sequence for - {company.name}",
-                "code":"equipment.item",
-                "prefix":"EQP-",
-                "padding":4,
-                "number_increment":1,
-                "company_id":company.id
-            })
+            sequence = (
+                self.env["ir.sequence"]
+                .sudo()
+                .create(
+                    {
+                        "name": f"Equipment Item Sequence for - {company.name}",
+                        "code": "equipment.item",
+                        "prefix": "EQP-",
+                        "padding": 4,
+                        "number_increment": 1,
+                        "company_id": company.id,
+                    }
+                )
+            )
         return sequence.next_by_id()
-    
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -75,9 +83,7 @@ class EquipmentItem(models.Model):
                     [("equipment_id", "=", record.id), ("status", "=", "ongoing")]
                 )
                 if existing_equipment:
-                    raise UserError(
-                        "Cannot delete equipment that is currently rented."
-                    )
+                    raise UserError("Cannot delete equipment that is currently rented.")
         return super(EquipmentItem, self).unlink()
 
     def write(self, vals):
