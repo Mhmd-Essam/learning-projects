@@ -11,6 +11,7 @@
                 <field name="status" />
                 <field name="type" />
                 <field name="company_id" readonly="1" />
+                <field name="rental_count" string="Rental Count" />
             </tree>
         </field>
     </record>
@@ -21,12 +22,18 @@
         <field name="arch" type="xml">
             <form string="Equipment Item">
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_rentals" type="object" class="oe_stat_button"
+                            icon="fa-wrench">
+                            <field name="rental_count" widget="statinfo" string="Rentals" />
+                        </button>
+                    </div>
                     <group>
                         <field name="equipment_parcode" readonly="1" />
                     </group>
                     <group>
                         <field name="name" />
-                        <field name="status" />
+                        <field name="status" widget="statusbar" />
                         <field name="type" />
                         <field name="description" />
                     </group>

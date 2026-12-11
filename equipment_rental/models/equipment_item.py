@@ -34,6 +34,13 @@ class EquipmentItem(models.Model):
         default=lambda self: "New",
     )
     maintenance_notes = fields.Text(string="Maintenance Notes")
+    rental_ids = fields.One2many("equipment.rental", "equipment_id")
+    rental_count = fields.Integer(compute="_compute_rental_count")
+
+    @api.depends("rental_ids")
+    def _compute_rental_count(self):
+        for record in self:
+            record.rental_count = len(record.rental_ids)
 
     def _get_item_sequence(self, company):
         sequence = (
@@ -104,3 +111,13 @@ class EquipmentItem(models.Model):
                         f"Equipment with the same name already exists in {company.name}."
                     )
         return super(EquipmentItem, self).write(vals)
+
+    def action_view_rentals(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Rentals",
+            "res_model": "equipment.rental",
+            "view_mode": "tree,form",
+            "domain": [("equipment_id", "=", self.id)],
+        }
