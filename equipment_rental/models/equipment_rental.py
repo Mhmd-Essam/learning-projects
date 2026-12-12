@@ -1,26 +1,29 @@
 from odoo import models, fields, api
 from odoo.exceptions import UserError
+from odoo.exceptions import ValidationError
 
 
 class EquipmentRental(models.Model):
     _name = "equipment.rental"
     _description = "Equipment Rental"
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ["mail.thread", "mail.activity.mixin"]
 
     author = fields.Many2one(
         "res.users", string="Author", default=lambda self: self.env.user, readonly=True
     )
-    customer_id= fields.Many2one("res.partner", string="Customer", tracking=True)
+    customer_id = fields.Many2one("res.partner", string="Customer", tracking=True)
     customer_contact = fields.Char(string="Customer Contact", required=True)
-    equipment_id = fields.Many2one("equipment.item", string="Equipment", required=True, tracking=True)
-    rental_from = fields.Datetime(string="Rental Start", required=True ,tracking=True)
+    equipment_id = fields.Many2one(
+        "equipment.item", string="Equipment", required=True, tracking=True
+    )
+    rental_from = fields.Datetime(string="Rental Start", required=True, tracking=True)
     rental_to = fields.Datetime(string="Expected Return", required=True)
     actual_return_date = fields.Datetime(string="Actual Return Date")
     status = fields.Selection(
         [("ongoing", "Ongoing"), ("completed", "Completed")],
         string="Status",
         default="ongoing",
-        tracking=True
+        tracking=True,
     )
     rental_duration = fields.Integer(
         string="Rental Duration", compute="_compute_rental_duration", store=True
@@ -33,20 +36,18 @@ class EquipmentRental(models.Model):
         default=lambda self: self.env.company,
         required=True,
     )
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
             equipment = self.env["equipment.item"].browse(vals.get("equipment_id"))
-            if equipment.status == "rented":
-                raise UserError("This equipment is already rented.")
             equipment.status = "rented"
         return super(EquipmentRental, self).create(vals_list)
 
     def write(self, vals):
         if "equipment_id" in vals:
             new_equipment = self.env["equipment.item"].browse(vals.get("equipment_id"))
-            if new_equipment.status == "rented":
-                raise UserError("This equipment is already rented.")
+
             self.equipment_id.status = "available"
             new_equipment.status = "rented"
         return super(EquipmentRental, self).write(vals)
@@ -106,3 +107,22 @@ class EquipmentRental(models.Model):
                     raise UserError(
                         "Rental start date must be before the expected return date."
                     )
+
+    @api.constrains("equipment_id", "rental_from", "rental_to")
+    def _check_rental_overlap(self):
+        for record in self:
+            if not (record.equipment_id and record.rental_from and record.rental_to):
+                continue
+            overlapping_count = self.search_count(
+                [
+                    ("equipment_id", "=", record.equipment_id.id),
+                    ("id", "!=", record.id),
+                    ("status", "=", "ongoing"),
+                    ("rental_from", "<", record.rental_to),
+                    ("rental_to", ">", record.rental_from),
+                ]
+            )
+            if overlapping_count:
+                raise ValidationError(
+                    "This equipment is already rented during the selected period."
+                )
