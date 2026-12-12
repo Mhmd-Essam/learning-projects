@@ -13,6 +13,7 @@
         "views/equipment_item_view.xml",
         "views/equipment_rental_view.xml",
         "views/equipment_item_inherit_view.xml",
+        "views/wizard/equipment_rental_wizard_view.xml",
     ],
     "installable": True,
     "application": True,

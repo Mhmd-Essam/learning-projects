@@ -5,21 +5,22 @@ from odoo.exceptions import UserError
 class EquipmentRental(models.Model):
     _name = "equipment.rental"
     _description = "Equipment Rental"
-    _inherut = ['mail.thread']
+    _inherit = ['mail.thread', 'mail.activity.mixin']
 
     author = fields.Many2one(
         "res.users", string="Author", default=lambda self: self.env.user, readonly=True
     )
-    customer_name = fields.Char(string="Customer Name", required=True)
+    customer_id= fields.Many2one("res.partner", string="Customer", tracking=True)
     customer_contact = fields.Char(string="Customer Contact", required=True)
-    equipment_id = fields.Many2one("equipment.item", string="Equipment", required=True)
-    rental_from = fields.Datetime(string="Rental Start", required=True)
+    equipment_id = fields.Many2one("equipment.item", string="Equipment", required=True, tracking=True)
+    rental_from = fields.Datetime(string="Rental Start", required=True ,tracking=True)
     rental_to = fields.Datetime(string="Expected Return", required=True)
     actual_return_date = fields.Datetime(string="Actual Return Date")
     status = fields.Selection(
         [("ongoing", "Ongoing"), ("completed", "Completed")],
         string="Status",
         default="ongoing",
+        tracking=True
     )
     rental_duration = fields.Integer(
         string="Rental Duration", compute="_compute_rental_duration", store=True
