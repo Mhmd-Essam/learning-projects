@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <tree  edit="false" delete="false">
                 <field name="equipment_id" />
-                <field name="customer_name" />
+                <field name="customer_id" />
                 <field name="rental_from" />
                 <field name="rental_to" />
                 <field name="actual_return_date" decoration-danger=" is_return_date_invalid"
@@ -30,7 +30,7 @@
                 </header>
                 <sheet>
                     <group>
-                        <field name="customer_name" />
+                        <field name="customer_id" />
                         <field name="customer_contact" />
                     </group>
                     <group>
@@ -44,6 +44,11 @@
                         <field name="status" />
                     </group>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" />
+                    <field name="activity_ids" />
+                    <field name="message_ids" />
+                </div>
             </form>
         </field>
     </record>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_equipment_renatl_wizard" model="ir.ui.view">
+        <field name="name">equipment.rental.wizard.form</field>
+        <field name="model">equipment.rental.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Equipment Rental Wizard">
+                <sheet>
+                    <group>
+                        <field name="customer_id" />
+                        <field name="customer_contact" />
+                    </group>
+                    <group>
+                        <field name="equipment_id" />
+                        <field name="rental_from" />
+                        <field name="rental_days" />
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Create Rental" type="object" name="action_create_rental"
+                        class="btn-primary" /> or <button string="Cancel" class="btn-secondary"
+                        special="cancel" />
+                </footer>
+            </form>
+        </field>
+
+    </record>
+
+    <record id="action_equipment_renatl_wizard" model="ir.actions.act_window">
+        <field name="name">Equipment Rental Wizard</field>
+        <field name="res_model">equipment.rental.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+
+    </record>
+
+    <menuitem id="menu_equipment_rental_wizard" parent="equipment_app_menu"
+        action="action_equipment_renatl_wizard" sequence="30"/>
+
+</odoo>
