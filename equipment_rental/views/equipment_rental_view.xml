@@ -1,16 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <record id="equipment_rental_tree_view" model="ir.ui.view">
-        <field name="name">equipment.rental.tree</field>
+    <record id="equipment_rental_search_view" model="ir.ui.view">
+        <field name="name">equipment.rental.search</field>
         <field name="model">equipment.rental</field>
         <field name="arch" type="xml">
-            <tree  edit="false" delete="false">
+            <search>
                 <field name="equipment_id" />
                 <field name="customer_id" />
                 <field name="rental_from" />
                 <field name="rental_to" />
-                <field name="actual_return_date" decoration-danger=" is_return_date_invalid"
+                <field name="is_overdue"/>
+                <filter name="ongoing_rentals" string="Ongoing Rentals"
+                    domain="[('status', '=', 'ongoing')]" />
+                <filter name="completed_rentals" string="Completed Rentals"
+                    domain="[('status', '=', 'completed')]" />
+                <filter name="overdue_rentals" string="Overdue Rentals"
+                    domain="[('is_overdue', '=', True)]" />
+            </search>
+        </field>
+
+    </record>
+
+    <record id="equipment_rental_tree_view" model="ir.ui.view">
+        <field name="name">equipment.rental.tree</field>
+        <field name="model">equipment.rental</field>
+        <field name="arch" type="xml">
+            <tree edit="false" delete="false">
+                <field name="equipment_id" />
+                <field name="customer_id" />
+                <field name="rental_from" />
+                <field name="rental_to" />
+                <field name="is_overdue" decoration-danger="is_overdue" decoration-success="not is_overdue" />
+                <field name="actual_return_date" decoration-danger=" is_return_date_invalid"    
                     decoration-success="is_return_date_valid" />
                 <field name="status" readonly="1" />
                 <field name="is_return_date_valid" column_invisible="1" />
@@ -39,6 +61,7 @@
                         <field name="rental_to" />
                         <field name="actual_return_date" decoration-danger="is_return_date_invalid"
                             decoration-success="is_return_date_valid" />
+                        <field name="grace_period_days"/>
                         <field name="is_return_date_invalid" invisible="1" />
                         <field name="is_return_date_valid" invisible="1" />
                         <field name="status" />

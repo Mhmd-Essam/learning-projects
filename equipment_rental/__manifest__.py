@@ -10,6 +10,7 @@
         "security/ir.model.access.csv",
         "security/equipment_rental_security_ir_rule.xml",
         "data/ir_sequence_data.xml",
+        'data/equipment_rental_cron.xml',
         "views/equipment_item_view.xml",
         "views/equipment_rental_view.xml",
         "views/equipment_item_inherit_view.xml",
