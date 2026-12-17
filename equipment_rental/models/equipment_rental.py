@@ -56,7 +56,14 @@ class EquipmentRental(models.Model):
         copy=False,
         help="Indicates whether the customer has been notified about the overdue rental.",
     )
-
+    
+    returned_by = fields.Many2one(
+    "res.users",
+    string="Returned By",
+    readonly=True,
+    copy=False,
+    )
+    
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -67,7 +74,6 @@ class EquipmentRental(models.Model):
     def write(self, vals):
         if "equipment_id" in vals:
             new_equipment = self.env["equipment.item"].browse(vals.get("equipment_id"))
-
             self.equipment_id.status = "available"
             new_equipment.status = "rented"
         return super(EquipmentRental, self).write(vals)
@@ -129,6 +135,19 @@ class EquipmentRental(models.Model):
                 and record.rental_to
                 and record.actual_return_date <= record.rental_to
             )
+    def action_return(self):
+        self.ensure_one()
+        if self.status !="ongoing":
+            raise UserError("Only ongoing rentals can be returned.")
+        self.write({
+            "status":"completed",
+            "actual_return_date":fields.Datetime.now(),
+            "returned_by":self.env.user.id
+        })
+        
+        
+
+    
 
     @api.constrains("rental_from", "rental_to")
     def _check_rental_dates(self):
@@ -198,3 +217,4 @@ class EquipmentRental(models.Model):
             overdue.message_post(body=message)
             overdue.overdue_notified = True
             _logger.info("Notification sent for rental ID: %s", overdue.id)
+            
