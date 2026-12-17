@@ -35,6 +35,7 @@
                 <field name="actual_return_date" decoration-danger=" is_return_date_invalid"    
                     decoration-success="is_return_date_valid" />
                 <field name="status" readonly="1" />
+                <field name="returned_by" readonly="1"/>
                 <field name="is_return_date_valid" column_invisible="1" />
                 <field name="is_return_date_invalid" column_invisible="1" />
             </tree>
@@ -49,6 +50,7 @@
             <form string="Equipment Rental">
                 <header>
                     <field name="status" widget="statusbar" readonly="1" />
+                    <button name="action_return" string="Return Equipment" type="object" class="btn-primary" invisible="status  != 'ongoing'"/>
                 </header>
                 <sheet>
                     <group>
