@@ -142,9 +142,9 @@ class EquipmentRental(models.Model):
         self.write({
             "status":"completed",
             "actual_return_date":fields.Datetime.now(),
-            "returned_by":self.env.user.id
+            "returned_by":self.env.user.id,
         })
-        
+        self.equipment_id.status = "inspection"
         
 
     
