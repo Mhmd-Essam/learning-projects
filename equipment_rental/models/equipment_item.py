@@ -9,7 +9,7 @@ class EquipmentItem(models.Model):
 
     name = fields.Char(string="Equipment Name", required=True)
     status = fields.Selection(
-        [("available", "Available"), ("rented", "Rented")],
+        [("available", "Available"), ("rented", "Rented"),("inspection","In Inspection"),("maintenance","In Maintenance")],
         string="Status",
         default="available",
         tracking=True
@@ -119,5 +119,5 @@ class EquipmentItem(models.Model):
             "name": "Rentals",
             "res_model": "equipment.rental",
             "view_mode": "tree,form",
-            "domain": [("equipment_id", "=", self.id)],
+            "domain": [("equipment_id", "=", self.id)]
         }
