@@ -146,6 +146,15 @@ class EquipmentRental(models.Model):
         })
         self.equipment_id.status = "inspection"
         
+        return{
+            "type":"ir.actions.act_window", 
+            "name":"Equipment Inspection",
+            "res_model":"equipment.inspection.wizard",
+            "view_mode":"form",
+            "target":"new",
+            "context": {"default_rental_id": self.id}
+        }
+        
 
     
 
