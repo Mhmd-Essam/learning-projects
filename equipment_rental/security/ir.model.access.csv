@@ -3,3 +3,7 @@ access_equipment_item,equipment.item,model_equipment_item,base.group_user,1,1,1,
 access_equipment_rental,equipment.rental,model_equipment_rental,base.group_user,1,1,1,1
 
 access_equipment_rental_wizard,equipment.rental.wizard,model_equipment_rental_wizard,base.group_user,1,1,1,0
+
+
+access_equipment_inspection,equipment.inspection,model_equipment_inspection,base.group_user,1,1,1,0
+access_equipment_inspection_wizard,equipment.inspection.wizard,model_equipment_inspection_wizard,base.group_user,1,1,1,0

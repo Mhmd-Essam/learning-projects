@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_equipment_inspection_wizard" model="ir.ui.view">
+        <field name="name">equipment.inspection.wizard.form</field>
+        <field name="model">equipment.inspection.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Equipment Inspection Wizard">
+                <sheet>
+                    <group>
+                        <field name="rental_id" readonly="1" force_save="1" />
+                        <field name="result" />
+                    </group>
+                    <group>
+                        <field name="inspection_notes" />
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Confirm Inspection" type="object" name="action_confirm" />
+                    or <button string="Cancel" class="btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
