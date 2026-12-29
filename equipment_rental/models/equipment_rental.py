@@ -68,12 +68,16 @@ class EquipmentRental(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             equipment = self.env["equipment.item"].browse(vals.get("equipment_id"))
+            if equipment.status in ("inspection","maintenance"):
+                raise UserError("Cannot rent this equipment: it is waiting for inspection or under maintenance.")
             equipment.status = "rented"
         return super(EquipmentRental, self).create(vals_list)
 
     def write(self, vals):
         if "equipment_id" in vals:
             new_equipment = self.env["equipment.item"].browse(vals.get("equipment_id"))
+            if new_equipment.status in ("inspection","maintenance"):
+                raise UserError("Cannot rent this equipment: it is waiting for inspection or under maintenance.")
             self.equipment_id.status = "available"
             new_equipment.status = "rented"
         return super(EquipmentRental, self).write(vals)
