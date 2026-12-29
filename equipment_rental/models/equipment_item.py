@@ -5,14 +5,19 @@ from odoo.exceptions import UserError
 class EquipmentItem(models.Model):
     _name = "equipment.item"
     _description = "Equipment Item"
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ["mail.thread", "mail.activity.mixin"]
 
     name = fields.Char(string="Equipment Name", required=True)
     status = fields.Selection(
-        [("available", "Available"), ("rented", "Rented"),("inspection","In Inspection"),("maintenance","In Maintenance")],
+        [
+            ("available", "Available"),
+            ("rented", "Rented"),
+            ("inspection", "In Inspection"),
+            ("maintenance", "In Maintenance"),
+        ],
         string="Status",
         default="available",
-        tracking=True
+        tracking=True,
     )
     type = fields.Selection(
         [("electrical", "Electrical"), ("mechanical", "Mechanical")],
@@ -119,5 +124,29 @@ class EquipmentItem(models.Model):
             "name": "Rentals",
             "res_model": "equipment.rental",
             "view_mode": "tree,form",
-            "domain": [("equipment_id", "=", self.id)]
+            "domain": [("equipment_id", "=", self.id)],
+        }
+
+    def action_inspect(self):
+        self.ensure_one()
+        rental = self.env["equipment.rental"].search(
+            [
+                ("equipment_id", "=", self.id),
+                ("status", "=", "completed"),
+                ("actual_return_date", "!=", False),
+            ],
+            order="actual_return_date desc",
+            limit=1,
+        )
+
+        if not rental:
+            raise UserError("not found equipment with that id in the inspection status")
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Equipment Inspection",
+            "res_model": "equipment.inspection.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_rental_id": rental.id},
         }

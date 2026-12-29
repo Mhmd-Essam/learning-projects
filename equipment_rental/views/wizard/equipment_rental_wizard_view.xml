@@ -38,4 +38,6 @@
     <menuitem id="menu_equipment_rental_wizard" parent="equipment_app_menu"
         action="action_equipment_renatl_wizard" sequence="30"/>
 
+    
+
 </odoo>

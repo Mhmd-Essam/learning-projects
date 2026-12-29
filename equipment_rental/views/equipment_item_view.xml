@@ -21,6 +21,10 @@
         <field name="model">equipment.item</field>
         <field name="arch" type="xml">
             <form string="Equipment Item">
+                <header>
+                    <button string="Inspect" name="action_inspect" type="object" class="btn-primary"
+                     invisible="status != 'inspection'"/>
+                </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_rentals" type="object" class="oe_stat_button"
@@ -52,7 +56,16 @@
         <field name="res_model">equipment.item</field>
         <field name="view_mode">tree,form</field>
     </record>
+
+
+    <record id="equipment_waiting_for_inspection" model="ir.actions.act_window">
+        <field name="name">Waiting For Inspection</field>
+        <field name="res_model">equipment.item</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('status','=','inspection')]</field>
+    </record>
     <menuitem id="equipment_app_menu" name="Equipment APP" sequence="10" />
     <menuitem id="equipment_item_menu" name="Equipment Items" parent="equipment_app_menu"
         action="equipment_item_action" sequence="10" />
+    <menuitem id="waiting_for_Inspection" name="Waiting For Inspection" parent="equipment_app_menu" action="equipment_waiting_for_inspection"/>
 </odoo>
